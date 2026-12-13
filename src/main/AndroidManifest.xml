@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.nexora.levi">
+  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="30"/>
+  <application android:label="Levi" android:allowBackup="false">
+    <!-- No Activity: this project builds libzeus_debug_dex.so only. The .so is injected by the container APK. See jni/SRC-BUILD.md -->
+    <activity android:name=".DummyActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+  </application>
+</manifest>

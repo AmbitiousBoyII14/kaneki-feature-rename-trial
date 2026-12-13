@@ -1,0 +1,57 @@
+# payload/parts load order. One part per line, path relative to
+# payload/parts/. Filename order is NOT the load order any more:
+# these parts do not import each other, they are concatenated in
+# THIS order to form one module. Reordering changes behaviour.
+boot/boot_header.py
+boot/boot.py
+core/core_names.py
+core/core_udp.py
+core/core_proto.py
+core/core_translate.py
+core/core_hook.py
+weapon/weapon_case_keep.py
+weapon/weapon_tracer.py
+weapon/weapon_equip_nonces.py
+core/core_game_thread.py
+weapon/weapon_fx.py
+aim/aimbot.py
+diag/diag_dump_a.py
+core/core_additions.py
+core/core_session_stamp.py
+diag/diag_dump_b.py
+core/core_passive.py
+striker/striker_scene_buttons.py
+striker/striker_dsid.py
+weapon/weapon_showroom_a.py
+weapon/weapon_showroom_b.py
+striker/striker_arm_skin.py
+diag/diag_emote_inventory.py
+diag/diag_debugger.py
+diag/diag_autodebug.py
+unlock/unlock_panel.py
+striker/striker_tps_emote.py
+unlock/unlock_equip_buttons.py
+melee/melee_equip.py
+core/core_feed.py
+unlock/unlock_lobby_hero.py
+unlock/unlock_hallitems.py
+core/core_play_entry.py
+melee/melee_vault.py
+weapon/weapon_kill_hud.py
+melee/melee_catalog.py
+weapon/weapon_gunfx.py
+weapon/weapon_fxfix.py
+weapon/weapon_loadout.py
+weapon/weapon_loadout_icon.py
+core/core_dlc_context.py
+weapon/weapon_precision.py
+weapon/weapon_maxbroadcast.py
+weapon/weapon_allfx.py
+weapon/weapon_killcast.py
+scope/scope_sync.py
+scope/scope_sync_2.py
+scope/scope_sync_3.py
+melee/melee_vault_port.py
+melee/melee_vault_port_2.py
+melee/melee_vault_port_3.py
+melee/melee_vault_port_4.py

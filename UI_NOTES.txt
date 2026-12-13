@@ -1,0 +1,28 @@
+Native ImGui menu refresh
+=========================
+
+Scope
+-----
+- Updated the active renderer in `src/main/jni/MENU_PORT.h` (included by
+  `draw.h` and called from the draw path).
+- Kept the refresh to menu styling and the main window's first-use geometry.
+  The initial window is now centered in the available viewport and sized to
+  fit it (capped at 920 x 820 logical pixels); existing saved/user geometry
+  still takes precedence through `ImGuiCond_FirstUseEver`.
+- Replaced the default style's hard edges and low-density spacing with a
+  restrained light surface, blue accent, softer borders/rounding, larger
+  touch-friendly frame padding, and a more manageable scrollbar size.
+- Kept the hide control, tabs, labels, IDs, callbacks, configuration keys,
+  actions, navigation, and touch/mouse handling unchanged. No payload/parts,
+  anti-cheat, or original project files were edited.
+
+Validation and limits
+---------------------
+- Confirmed `MENU_PORT.h` is included from `draw.h` and `DrawMenu()` is invoked
+  by the active draw path.
+- Confirmed the ImGui headers in this working copy declare the style colors,
+  `GrabMinSize`, viewport `WorkSize`, and window setup APIs used here.
+- No APK/NDK build toolchain is available in the current environment, so this
+  refresh has not been compiled or exercised on-device. The requested source
+  copy at `/home/daytona/workspace/kaneki_inspect/kaneki_aide_v2` was not
+  modified.

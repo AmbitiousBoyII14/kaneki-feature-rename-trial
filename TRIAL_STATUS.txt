@@ -1,0 +1,3 @@
+REDESIGNED UI TRIAL
+
+AIDE source project, NOT a compiled APK. The menu and login were redesigned with a dark graphite and sea-glass palette, responsive window layout, scrollable content and compact tabs. Includes earlier dashboard, aim and replay changes. Android compilation, appearance, input and gameplay have NOT been verified on a device. Open the extracted folder containing build.gradle and src in AIDE. The native library is intended for the existing host container; this is not a standalone game launcher. See AIDE_README.txt.

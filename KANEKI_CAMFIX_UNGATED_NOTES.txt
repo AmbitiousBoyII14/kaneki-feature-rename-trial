@@ -1,0 +1,9 @@
+KANEKI CAMFIX UNGATED - happens even with Striker OFF
+Why last fix failed: it lived in striker_cinematics.py / _v2199 drift tick, gated by Striker. With Striker OFF it never ran, but bug still happened -> trigger is UNGATED.
+New fix:
+- _cam_watchdog_ungated() in payload/parts/core/core_additions.py, called at top of _v31_weapon_fx_pump() which runs EVERY post-tick regardless of any skin category.
+- Every 3s in match, alive, no emote: if camera.is_fps_placer is NOT True (TPS/replay/spectate placer), log [CAM-WATCHDOG] STUCK + call RestoreCamera() + SwitchToFpsMode() + SetTpsModelVisible(False).
+- AIMUpdate is now SKIPPED while camera is not FPS - aimbot hold was a prime suspect for locked viewpoint.
+- [V2199] SetTpsModelVisible(True) now logs stack - next log will show WHO flips to TPS.
+Test with Striker OFF: play 5+ mins, die/respawn. Look for [CAM-WATCHDOG] lines. If still stuck, send new levi_debug.txt - the SetTpsModelVisible(True) stack will name the culprit.
+If you want to isolate: turn OFF bAIM for one match - if bug disappears, aimbot was it.
