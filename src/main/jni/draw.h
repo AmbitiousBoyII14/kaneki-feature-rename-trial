@@ -328,8 +328,8 @@ static void MigrateFeatureConfigAliases(
 // through to a true getter default. Do not match bStrikerEmote / Striker keys.
 static void ApplySlimFeatureConfigGuard() {
     static const char* const disabledKeys[] = {
-        "bEmoteHack", "bUnlockEmotes", "bUnlockEmote", "bUnlockMelee",
-        "bUnlockHeroes", "bCosmeticUnlockProfile", "bCosmeticUnlockOther",
+        "bEmoteHack", "bUnlockEmote", "bUnlockHeroes",
+        "bCosmeticUnlockProfile", "bCosmeticUnlockOther",
         "bUnlockPlayPal", "bUnlockPlaypal", "bUnlockVehicles",
         "bUnlockParachute", "bUnlockGlide", "bUnlockLoadoutDrop",
         "bUnlockSkydive", "bUnlockGrenades", "bUnlockMeds",
@@ -340,7 +340,9 @@ static void ApplySlimFeatureConfigGuard() {
     for (const char* key : disabledKeys) sync_bool[key] = false;
     for (auto& [key, value] : sync_bool) {
         const bool unlockFamily = key.rfind("bUnlock", 0) == 0
-            && key != "bUnlockWeapons";
+            && key != "bUnlockWeapons"
+            && key != "bUnlockMelee"
+            && key != "bUnlockEmotes";
         const bool emoteFamily = key.rfind("bEmote", 0) == 0;
         const bool meleeFamily = key.rfind("bMelee", 0) == 0;
         const bool otherCosmeticFamily = key.rfind("bCosmeticUnlock", 0) == 0
@@ -407,8 +409,8 @@ void SetDefaultConfig() {
     sync_float["fFontSize"]       = 20.f;  // v5.6 size
     // Hidden/non-slim unlock families are intentionally default-off.
     sync_bool["bEmoteHack"]       = false;
-    sync_bool["bUnlockEmotes"]    = false;
-    sync_bool["bUnlockMelee"]     = false;
+    sync_bool["bUnlockEmotes"]    = true;
+    sync_bool["bUnlockMelee"]     = true;
     sync_bool["bUnlockHeroes"]    = false;
     sync_bool["bCosmeticUnlockProfile"] = false;
     sync_bool["bCosmeticUnlockOther"]   = false;

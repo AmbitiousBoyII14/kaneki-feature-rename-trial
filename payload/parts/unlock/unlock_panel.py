@@ -124,9 +124,12 @@ except Exception as _e:
 
 # --- emote gate stubs (referenced by other parts) --------------------------
 def _emote_gate():
-    """Emote unlock gate - mirrors bHeroSkinHack for emote selection."""
+    """Emote unlock gate - bUnlockEmotes (or the native emote category)."""
     try:
-        return bool(sync_attrs.get('bHeroSkinHack', False))
+        gate = globals().get('_v109_category_enabled')
+        if callable(gate) and gate('emote'):
+            return True
+        return bool(sync_attrs.get('bUnlockEmotes', False))
     except Exception:
         return False
 

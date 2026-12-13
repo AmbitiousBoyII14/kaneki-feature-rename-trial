@@ -73,12 +73,13 @@ class SlimPortCleanupTests(unittest.TestCase):
 
     def test_unrelated_catalog_categories_fail_closed(self):
         source = (PARTS / "melee/melee_vault_port_3.py").read_text(encoding="utf-8")
-        self.assertIn("sync_attrs['bUnlockMelee'] = False", source)
+        # v8.30: melee unlock is re-enabled; only vehicles/other stay off.
+        self.assertNotIn("sync_attrs['bUnlockMelee'] = False", source)
         self.assertIn("sync_attrs['bUnlockVehicles'] = False", source)
         self.assertIn("sync_attrs['bUnlockOther'] = False", source)
-        self.assertIn("category not in ('weapon', 'striker')", source)
+        self.assertIn("category not in ('weapon', 'striker', 'melee')", source)
         feed = source.split("def _v2194_feed_all_categories():", 1)[1]
-        self.assertNotIn("'MeleeWeapon': 'melee'", feed)
+        self.assertIn("'MeleeWeapon': 'melee'", feed)
         self.assertNotIn("'Vehicle': 'vehicle'", feed)
         self.assertNotIn("'Panpan': 'other'", feed)
 

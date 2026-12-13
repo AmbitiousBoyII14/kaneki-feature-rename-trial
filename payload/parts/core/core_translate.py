@@ -1398,6 +1398,7 @@ sync_attrs = _SyncAttrsDict({
     # rev 39: the ESP "[W]" tag flag is gone with the rest of ESP.
     'bIdsScan': False,       # v7.30R5: live ID scan -> BS_IDs.py
     'bEmoteHack': False,     # emotes (executions removed in v6.1, BACK in v8.24)
+    'bUnlockEmotes': True,   # v8.30: emote ownership unlock (vault/wheel list)
     'iEmoteSel': 0,
     'bExecHack': False,     # v8.24: executions (hero_execution_data feed)
     # dynamic int keys arrive from the menu: iSkin_<equip_id>

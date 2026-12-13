@@ -600,8 +600,8 @@ except Exception as exc:
     _plog('[V2158] ERROR sync class patch failed err=%r' % (exc,))
 
 try:
-    # Keep legacy keys available, but fail closed outside guns and Striker.
-    sync_attrs['bUnlockMelee'] = False
+    # Keep legacy keys available, but fail closed outside guns,
+    # Striker and Melee.
     sync_attrs['bUnlockVehicles'] = False
     sync_attrs['bUnlockOther'] = False
 except Exception:
@@ -656,7 +656,7 @@ def _v2158_feed_all_categories():
                     category = main_categories.get(_v109_main_name(st))
             except Exception:
                 category = None
-            if (category not in ('weapon', 'striker')
+            if (category not in ('weapon', 'striker', 'melee')
                     or not _v109_category_enabled(category)):
                 continue
             try:
@@ -846,7 +846,7 @@ def _v2158_feed_all_categories():
                     category = main_categories.get(_v109_main_name(st))
             except Exception:
                 category = None
-            if (category not in ('weapon', 'striker')
+            if (category not in ('weapon', 'striker', 'melee')
                     or not _v109_category_enabled(category)):
                 continue
             try:
@@ -1472,8 +1472,8 @@ def _v79_respawn_restore(reason, avatar=None):
             timer = sys.modules.get('Timer') or __import__('Timer')
             add = getattr(timer, 'addTimer', None)
             if callable(add):
-                _V79_DEFER['armed'] = True
                 add(3.0, _v79_restore_pay)
+                _V79_DEFER['armed'] = True
                 if _V79_REBORN['n'] <= 4:
                     _plog('[V79] respawn %s #%d -> restore armed for after '
                           'the reborn rebuild settles (no in-OnReborn write)'
@@ -4970,7 +4970,7 @@ def _v2194_feed_all_categories():
         return False
     main_categories = {
         'GunSkin': 'weapon', 'GunGuise': 'weapon',
-        'Clothes': 'striker',
+        'Clothes': 'striker', 'MeleeWeapon': 'melee',
     }
     maps_ready = False
     fed = 0
@@ -4998,7 +4998,7 @@ def _v2194_feed_all_categories():
                         category = main_categories.get(_v109_main_name(st))
                 except Exception:
                     category = None
-                if (category not in ('weapon', 'striker')
+                if (category not in ('weapon', 'striker', 'melee')
                     or not _v109_category_enabled(category)):
                     continue
                 try:

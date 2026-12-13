@@ -3736,8 +3736,10 @@ def _v2103_apply_form(label, owner):
         _V2103_HAND_FPS[0] = fps_id
         _V2103_HAND_ITEM[0] = form_item
         used.append('hand_model_id=%d' % fps_id)
+    _hl65 = globals().get('_v2199_hand_loading')
+    hand_loading = callable(_hl65) and bool(_hl65(cav))
     merge = globals().get('_zle_arm_clothes')
-    if callable(merge):
+    if callable(merge) and not hand_loading:
         try:
             old = getattr(cav, 'arm_clothes', None)
             merged = merge(form_item, old)
@@ -3757,8 +3759,7 @@ def _v2103_apply_form(label, owner):
             cav.__dict__.pop(name, None)
         except Exception:
             pass
-    _hl65 = globals().get('_v2199_hand_loading')
-    if callable(_hl65) and _hl65(cav):
+    if hand_loading:
         try:
             globals()['_V2199_DEFERRED_HAND'][id(cav)] = time.time()
         except Exception:

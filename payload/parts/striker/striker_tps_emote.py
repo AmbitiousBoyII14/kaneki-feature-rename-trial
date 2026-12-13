@@ -396,8 +396,6 @@ def _v820_wrap_owned(cls, meth, label):
         return False
 
 def _v820_install_emote_ownership():
-    # Emote ownership overrides are retired; keep this compatibility hook inert.
-    return 0
     n = 0
     try:
         for _mod_name in ('gshare.ihall_item',
@@ -509,3 +507,13 @@ try:
     _install_v810_hooks(verbose=True)
 except Exception as _ea_err:
     _plog("[STRIKER-TPS] init failed: %r" % (_ea_err,))
+
+
+# v8.30: emote ownership unlock - install the IHallItems /
+# PlayerAvatarMember ownership overrides when the legacy emote
+# switch is on, so the vault/wheel list the whole catalog.
+try:
+    if _v820_legacy_emote_active():
+        _v820_install_emote_ownership()
+except Exception:
+    pass

@@ -37,7 +37,7 @@ class SlimConfigTests(unittest.TestCase):
     def test_legacy_categories_have_false_defaults(self):
         defaults = function_body("SetDefaultConfig")
         keys = (
-            "bEmoteHack", "bUnlockEmotes", "bUnlockMelee", "bUnlockHeroes",
+            "bEmoteHack", "bUnlockHeroes",
             "bCosmeticUnlockProfile", "bCosmeticUnlockOther", "bUnlockPlayPal",
             "bUnlockVehicles", "bUnlockParachute", "bUnlockGlide",
             "bUnlockLoadoutDrop", "bUnlockSkydive", "bUnlockGrenades",
@@ -60,14 +60,17 @@ class SlimConfigTests(unittest.TestCase):
         self.assertIn('key.rfind("bMelee", 0) == 0', guard)
         self.assertIn('key.rfind("bCosmeticUnlock", 0) == 0', guard)
         self.assertIn('key != "bUnlockWeapons"', guard)
+        self.assertIn('key != "bUnlockMelee"', guard)
+        self.assertIn('key != "bUnlockEmotes"', guard)
         self.assertIn('key != "bCosmeticUnlockStriker"', guard)
         self.assertIn("value = false;", guard)
 
     def test_guard_preserves_weapon_striker_and_aim_state(self):
         guard = function_body("ApplySlimFeatureConfigGuard")
         for protected in (
-            "bSkinHack", "bForceFX", "bUnlockWeapons", "bStrikerHack",
-            "bHeroSkinHack", "bStrikerLobby", "bStrikerEmote",
+            "bSkinHack", "bForceFX", "bUnlockWeapons", "bUnlockMelee",
+            "bUnlockEmotes", "bStrikerHack", "bHeroSkinHack",
+            "bStrikerLobby", "bStrikerEmote",
             "bStrikerMatch", "bAIM", "bAIM_Lane", "bAIM_Dot",
             "bAIM_AutoFire", "bAIM_Prediction",
         ):
@@ -90,7 +93,6 @@ class SlimConfigTests(unittest.TestCase):
         self.assertGreater(restore, -1)
         self.assertGreater(guard, restore)
         self.assertNotIn('sync_bool["bEmoteHack"] = true;', load)
-        self.assertNotIn('sync_bool["bUnlockEmotes"] = true;', load)
         # Missing/unreadable files may return early; clamp an already-live map.
         failure = load.find('if (!r.ok)')
         early_guard = load.find("ApplySlimFeatureConfigGuard();", failure)

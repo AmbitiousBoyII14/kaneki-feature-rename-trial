@@ -2301,11 +2301,14 @@ def _ea_send():
         _plog("[EMOTE] send error=%r" % (e,))
 
 def _ea_gate():
-    """v8.29: REMOVED by user request - the Emotes tab and its force are
-    gone (Zelewin's IHallItems ownership unlock replaces the whole
-    idea). Hard-off: every emote-force path is a passthrough now, even
-    if a stale bEmoteHack value arrives from an old config."""
-    return False
+    """Emote gate - bUnlockEmotes (or the native emote category)."""
+    try:
+        gate = globals().get('_emote_gate')
+        if callable(gate):
+            return bool(gate())
+        return bool(sync_attrs.get('bUnlockEmotes', False))
+    except Exception:
+        return False
 
 def _emote_ids():
     return list(EMOTE_INFO.keys())

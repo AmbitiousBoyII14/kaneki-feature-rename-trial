@@ -105,6 +105,54 @@ def _game_run(name, fn, *args, **kwargs):
     _game_post(name, fn, *args, **kwargs)
     return None
 
+# v8.30: rescan state for the unlock-hook retry (the names were
+# referenced but never defined, so the block silently died).
+_unlock_sig = [False]
+_unlock_mod_seen = [0]
+_emote_hooks_last = [None]
+
+
+def _unlock_enabled():
+    try:
+        return bool(sync_attrs.get('bHeroSkinHack', False)
+                     or sync_attrs.get('bUnlockWeapons', False)
+                     or sync_attrs.get('bUnlockEmotes', False))
+    except Exception:
+        return False
+
+
+def _install_unlock_hooks():
+    try:
+        fn = globals().get('_install_striker_unlock')
+        if callable(fn):
+            fn()
+    except Exception:
+        pass
+    return 0
+
+
+def _install_emote_unlock_hooks():
+    try:
+        fn = globals().get('_v820_install_emote_ownership')
+        if callable(fn):
+            fn()
+        wrapped = globals().get('_v820_owned_wrapped') or set()
+        return sorted(wrapped, key=repr)
+    except Exception:
+        pass
+    return []
+
+
+def _install_hall_item_emote_unlock():
+    try:
+        fn = globals().get('_v820_install_emote_ownership')
+        if callable(fn):
+            fn()
+    except Exception:
+        pass
+    return 0
+
+
 def _process_emote_selection():
     """When the menu changes the emote pick, play it NOW.
 
@@ -166,6 +214,7 @@ def _process_equip_nonces(reason='tick'):
                 _unlock_try_at[0] = time.time()
                 _unlock_mod_seen[0] = _modn
                 _install_unlock_hooks()
+                _UNLOCK_SIG[0] = True
                 _ew = _install_emote_unlock_hooks()
                 if _ew != _emote_hooks_last[0]:
                     _emote_hooks_last[0] = list(_ew)

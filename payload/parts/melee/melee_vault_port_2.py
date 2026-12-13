@@ -5513,11 +5513,10 @@ _stage('equipskins', 'start')
 _V2151_PREV_GUN_ITEMS = globals().get('_v2139_gun_items')
 
 def _v2139_gun_items():
-    """v2.151: re-arm the all-skins catalog, delegate to v2.150 logic."""
-    try:
-        sync_attrs['bAllGunSkins'] = True
-    except Exception:
-        pass
+    """v2.151: one card per gun (the proven v2.147 mode). Do NOT force
+    bAllGunSkins: listing every upgrade variant for the same gun is
+    what made the gun unlocker list one sane gun with each upgrade
+    card and lag the vault."""
     return _V2151_PREV_GUN_ITEMS()
 
 _V2151_PREV_FORCED_WEAPON_SKIN = globals().get('_get_forced_weapon_skin')

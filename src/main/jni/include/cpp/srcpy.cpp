@@ -2182,6 +2182,7 @@ sync_attrs = _SyncAttrsDict({
     # rev 39: the ESP "[W]" tag flag is gone with the rest of ESP.
     'bIdsScan': False,       # v7.30R5: live ID scan -> BS_IDs.py
     'bEmoteHack': False,     # emotes (executions removed in v6.1, BACK in v8.24)
+    'bUnlockEmotes': True,   # v8.30: emote ownership unlock (vault/wheel list)
     'iEmoteSel': 0,
     'bExecHack': False,     # v8.24: executions (hero_execution_data feed)
     # dynamic int keys arrive from the menu: iSkin_<equip_id>
@@ -8053,6 +8054,54 @@ def _game_run(name, fn, *args, **kwargs):
     _game_post(name, fn, *args, **kwargs)
     return None
 
+# v8.30: rescan state for the unlock-hook retry (the names were
+# referenced but never defined, so the block silently died).
+_unlock_sig = [False]
+_unlock_mod_seen = [0]
+_emote_hooks_last = [None]
+
+
+def _unlock_enabled():
+    try:
+        return bool(sync_attrs.get('bHeroSkinHack', False)
+                     or sync_attrs.get('bUnlockWeapons', False)
+                     or sync_attrs.get('bUnlockEmotes', False))
+    except Exception:
+        return False
+
+
+def _install_unlock_hooks():
+    try:
+        fn = globals().get('_install_striker_unlock')
+        if callable(fn):
+            fn()
+    except Exception:
+        pass
+    return 0
+
+
+def _install_emote_unlock_hooks():
+    try:
+        fn = globals().get('_v820_install_emote_ownership')
+        if callable(fn):
+            fn()
+        wrapped = globals().get('_v820_owned_wrapped') or set()
+        return sorted(wrapped, key=repr)
+    except Exception:
+        pass
+    return []
+
+
+def _install_hall_item_emote_unlock():
+    try:
+        fn = globals().get('_v820_install_emote_ownership')
+        if callable(fn):
+            fn()
+    except Exception:
+        pass
+    return 0
+
+
 def _process_emote_selection():
     """When the menu changes the emote pick, play it NOW.
 
@@ -8114,6 +8163,7 @@ def _process_equip_nonces(reason='tick'):
                 _unlock_try_at[0] = time.time()
                 _unlock_mod_seen[0] = _modn
                 _install_unlock_hooks()
+                _UNLOCK_SIG[0] = True
                 _ew = _install_emote_unlock_hooks()
                 if _ew != _emote_hooks_last[0]:
                     _emote_hooks_last[0] = list(_ew)
@@ -16548,11 +16598,14 @@ def _ea_send():
         _plog("[EMOTE] send error=%r" % (e,))
 
 def _ea_gate():
-    """v8.29: REMOVED by user request - the Emotes tab and its force are
-    gone (Zelewin's IHallItems ownership unlock replaces the whole
-    idea). Hard-off: every emote-force path is a passthrough now, even
-    if a stale bEmoteHack value arrives from an old config."""
-    return False
+    """Emote gate - bUnlockEmotes (or the native emote category)."""
+    try:
+        gate = globals().get('_emote_gate')
+        if callable(gate):
+            return bool(gate())
+        return bool(sync_attrs.get('bUnlockEmotes', False))
+    except Exception:
+        return False
 
 def _emote_ids():
     return list(EMOTE_INFO.keys())
@@ -17525,9 +17578,12 @@ except Exception as _e:
 
 # --- emote gate stubs (referenced by other parts) --------------------------
 def _emote_gate():
-    """Emote unlock gate - mirrors bHeroSkinHack for emote selection."""
+    """Emote unlock gate - bUnlockEmotes (or the native emote category)."""
     try:
-        return bool(sync_attrs.get('bHeroSkinHack', False))
+        gate = globals().get('_v109_category_enabled')
+        if callable(gate) and gate('emote'):
+            return True
+        return bool(sync_attrs.get('bUnlockEmotes', False))
     except Exception:
         return False
 
@@ -17950,8 +18006,6 @@ def _v820_wrap_owned(cls, meth, label):
         return False
 
 def _v820_install_emote_ownership():
-    # Emote ownership overrides are retired; keep this compatibility hook inert.
-    return 0
     n = 0
     try:
         for _mod_name in ('gshare.ihall_item',
@@ -18063,6 +18117,16 @@ try:
     _install_v810_hooks(verbose=True)
 except Exception as _ea_err:
     _plog("[STRIKER-TPS] init failed: %r" % (_ea_err,))
+
+
+# v8.30: emote ownership unlock - install the IHallItems /
+# PlayerAvatarMember ownership overrides when the legacy emote
+# switch is on, so the vault/wheel list the whole catalog.
+try:
+    if _v820_legacy_emote_active():
+        _v820_install_emote_ownership()
+except Exception:
+    pass
 
 # v5.9: make the Equip buttons actually do something
 # _process_equip_nonces() was only ever reached from on_space_tick() - the
@@ -41965,8 +42029,10 @@ def _v2103_apply_form(label, owner):
         _V2103_HAND_FPS[0] = fps_id
         _V2103_HAND_ITEM[0] = form_item
         used.append('hand_model_id=%d' % fps_id)
+    _hl65 = globals().get('_v2199_hand_loading')
+    hand_loading = callable(_hl65) and bool(_hl65(cav))
     merge = globals().get('_zle_arm_clothes')
-    if callable(merge):
+    if callable(merge) and not hand_loading:
         try:
             old = getattr(cav, 'arm_clothes', None)
             merged = merge(form_item, old)
@@ -41986,8 +42052,7 @@ def _v2103_apply_form(label, owner):
             cav.__dict__.pop(name, None)
         except Exception:
             pass
-    _hl65 = globals().get('_v2199_hand_loading')
-    if callable(_hl65) and _hl65(cav):
+    if hand_loading:
         try:
             globals()['_V2199_DEFERRED_HAND'][id(cav)] = time.time()
         except Exception:
@@ -48852,11 +48917,10 @@ _stage('equipskins', 'start')
 _V2151_PREV_GUN_ITEMS = globals().get('_v2139_gun_items')
 
 def _v2139_gun_items():
-    """v2.151: re-arm the all-skins catalog, delegate to v2.150 logic."""
-    try:
-        sync_attrs['bAllGunSkins'] = True
-    except Exception:
-        pass
+    """v2.151: one card per gun (the proven v2.147 mode). Do NOT force
+    bAllGunSkins: listing every upgrade variant for the same gun is
+    what made the gun unlocker list one sane gun with each upgrade
+    card and lag the vault."""
     return _V2151_PREV_GUN_ITEMS()
 
 _V2151_PREV_FORCED_WEAPON_SKIN = globals().get('_get_forced_weapon_skin')
@@ -49598,8 +49662,8 @@ except Exception as exc:
     _plog('[V2158] ERROR sync class patch failed err=%r' % (exc,))
 
 try:
-    # Keep legacy keys available, but fail closed outside guns and Striker.
-    sync_attrs['bUnlockMelee'] = False
+    # Keep legacy keys available, but fail closed outside guns,
+    # Striker and Melee.
     sync_attrs['bUnlockVehicles'] = False
     sync_attrs['bUnlockOther'] = False
 except Exception:
@@ -49654,7 +49718,7 @@ def _v2158_feed_all_categories():
                     category = main_categories.get(_v109_main_name(st))
             except Exception:
                 category = None
-            if (category not in ('weapon', 'striker')
+            if (category not in ('weapon', 'striker', 'melee')
                     or not _v109_category_enabled(category)):
                 continue
             try:
@@ -49844,7 +49908,7 @@ def _v2158_feed_all_categories():
                     category = main_categories.get(_v109_main_name(st))
             except Exception:
                 category = None
-            if (category not in ('weapon', 'striker')
+            if (category not in ('weapon', 'striker', 'melee')
                     or not _v109_category_enabled(category)):
                 continue
             try:
@@ -50470,8 +50534,8 @@ def _v79_respawn_restore(reason, avatar=None):
             timer = sys.modules.get('Timer') or __import__('Timer')
             add = getattr(timer, 'addTimer', None)
             if callable(add):
-                _V79_DEFER['armed'] = True
                 add(3.0, _v79_restore_pay)
+                _V79_DEFER['armed'] = True
                 if _V79_REBORN['n'] <= 4:
                     _plog('[V79] respawn %s #%d -> restore armed for after '
                           'the reborn rebuild settles (no in-OnReborn write)'
@@ -53968,7 +54032,7 @@ def _v2194_feed_all_categories():
         return False
     main_categories = {
         'GunSkin': 'weapon', 'GunGuise': 'weapon',
-        'Clothes': 'striker',
+        'Clothes': 'striker', 'MeleeWeapon': 'melee',
     }
     maps_ready = False
     fed = 0
@@ -53996,7 +54060,7 @@ def _v2194_feed_all_categories():
                         category = main_categories.get(_v109_main_name(st))
                 except Exception:
                     category = None
-                if (category not in ('weapon', 'striker')
+                if (category not in ('weapon', 'striker', 'melee')
                     or not _v109_category_enabled(category)):
                     continue
                 try:

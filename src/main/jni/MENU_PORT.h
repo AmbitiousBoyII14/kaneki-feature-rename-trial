@@ -1250,6 +1250,28 @@ void DrawMenu(ImGuiIO& io) {
                   SyncSetB("bStrikerMatch", v); SaveConfig(); } }
             ImGui::TextDisabled("all striker skins unlock and your equip applies everywhere");
 
+            ImGui::Spacing();
+            ImGui::TextColored(ImVec4(0.4f, 0.65f, 1.0f, 1.0f), "Melee Skins");
+            ImGui::Separator();
+            ImGui::Spacing();
+            // v8.30: drives the melee vault category (melee catalog,
+            // GetAllMeleeSkinItemList, ApplyMelee equip path).
+            { bool v = SyncGetB("bUnlockMelee", true);
+              if (ImGui::Checkbox("Melee Unlocker", &v)) {
+                  SyncSetB("bUnlockMelee", v); SaveConfig(); } }
+            ImGui::TextDisabled("melee skins unlock in the vault and equip with ApplyMelee");
+
+            ImGui::Spacing();
+            ImGui::TextColored(ImVec4(0.4f, 0.65f, 1.0f, 1.0f), "Emotes");
+            ImGui::Separator();
+            ImGui::Spacing();
+            // v8.30: emote ownership unlock - the vault/wheel list the
+            // whole catalog and accept it as owned.
+            { bool v = SyncGetB("bUnlockEmotes", true);
+              if (ImGui::Checkbox("Emotes Unlocker", &v)) {
+                  SyncSetB("bUnlockEmotes", v); SaveConfig(); } }
+            ImGui::TextDisabled("all catalog emotes list as owned in the vault/wheel");
+
             ImGui::EndTabItem();
         }
         // Aim settings use collapsed groups and choices, not seekbars.
